@@ -56,9 +56,10 @@ El archivo [`server.json`](./server.json) en la raíz de este repositorio ya cum
 ```bash
 git clone https://github.com/CoyStan/radar-normativo-mcp
 cd radar-normativo-mcp
-npx mcp-publisher login github
-npx mcp-publisher validate
-npx mcp-publisher publish
+curl -fsSL https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz | tar -xz
+./mcp-publisher validate
+./mcp-publisher login github
+./mcp-publisher publish
 ```
 
 Verificación posterior:
