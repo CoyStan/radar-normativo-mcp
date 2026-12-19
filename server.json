@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.coystan/radar-normativo-mx",
+  "title": "Radar Normativo MX",
+  "description": "Public read-only MCP for 824 Mexican federal and state laws, 17,878 historical editions since 1917, SHA-256 text verification, citation graphs, and reform simulation.",
+  "version": "1.0.0",
+  "websiteUrl": "https://radar-normativo.com.mx/?view=construye",
+  "repository": {
+    "url": "https://github.com/CoyStan/radar-normativo-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.radar-normativo.com.mx/mcp"
+    }
+  ]
+}

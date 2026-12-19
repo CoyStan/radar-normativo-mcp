@@ -1,0 +1,12 @@
+{
+  "name": "radar-normativo-mx",
+  "version": "1.0.0",
+  "description": "Acceso de solo lectura a 824 leyes federales y estatales de México, 17,878 ediciones históricas desde 1917, verificación SHA-256, grafo de citas y simulador de reformas vía Radar Normativo MX.",
+  "contextFileName": "GEMINI.md",
+  "mcpServers": {
+    "radar-normativo-mx": {
+      "httpUrl": "https://mcp.radar-normativo.com.mx/mcp",
+      "description": "Servidor MCP público de solo lectura de Radar Normativo MX (legislación mexicana)."
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "name": "radar-normativo-mx",
+  "owner": {
+    "name": "CoyStan",
+    "url": "https://radar-normativo.com.mx"
+  },
+  "metadata": {
+    "description": "Plugin oficial de Radar Normativo MX para consultar y verificar legislación mexicana por MCP.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "radar-normativo-mx",
+      "source": "./",
+      "description": "Consulta y verificación de 824 leyes federales y estatales de México, 17,878 ediciones históricas desde 1917, citas cruzadas y simulador de impacto de reformas.",
+      "version": "1.0.0",
+      "author": {
+        "name": "CoyStan",
+        "url": "https://radar-normativo.com.mx"
+      },
+      "homepage": "https://radar-normativo.com.mx/?view=construye",
+      "repository": "https://github.com/CoyStan/radar-normativo-mcp",
+      "license": "MIT"
+    }
+  ]
+}

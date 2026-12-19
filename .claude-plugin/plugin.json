@@ -1,0 +1,24 @@
+{
+  "name": "radar-normativo-mx",
+  "version": "1.0.0",
+  "description": "Public read-only MCP plugin and legal-verification skill for Mexican federal and state legislation (824 laws, 17,878 historical editions since 1917, SHA-256 verification, citations, and reform impact simulation).",
+  "author": {
+    "name": "CoyStan",
+    "url": "https://radar-normativo.com.mx"
+  },
+  "homepage": "https://radar-normativo.com.mx/?view=construye",
+  "repository": "https://github.com/CoyStan/radar-normativo-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mexico",
+    "law",
+    "legislation",
+    "mcp",
+    "legal-tech",
+    "civic-tech",
+    "cpeum",
+    "radar-normativo"
+  ],
+  "mcpServers": "./.mcp.json",
+  "skills": "./skills/"
+}
