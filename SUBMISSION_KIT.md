@@ -64,7 +64,7 @@ curl -fsSL https://github.com/modelcontextprotocol/registry/releases/latest/down
 
 Verificación posterior:
 ```bash
-curl "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.coystan/radar-normativo-mx"
+curl "https://registry.modelcontextprotocol.io/v0/servers?search=io.github.CoyStan/radar-normativo-mx"
 ```
 
 ---

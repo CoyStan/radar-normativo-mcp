@@ -34,7 +34,7 @@ class TestManifests(unittest.TestCase):
 
     def test_official_mcp_registry_server_json(self) -> None:
         data = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
-        self.assertEqual(data["name"], "io.github.coystan/radar-normativo-mx")
+        self.assertEqual(data["name"], "io.github.CoyStan/radar-normativo-mx")
         self.assertEqual(data["remotes"][0]["type"], "streamable-http")
         self.assertEqual(data["remotes"][0]["url"], MCP_URL)
 
