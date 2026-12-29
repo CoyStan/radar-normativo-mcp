@@ -82,7 +82,7 @@ git clone --depth 1 https://github.com/CoyStan/radar-normativo-mcp.git && sh rad
 
 Si ya tienes el repositorio, ejecuta `sh scripts/install-skills.sh --dest ~/.codex/skills` desde su raíz. Para Claude Code o Cursor usa `~/.claude/skills` o `~/.cursor/skills` como destino.
 
-Solo Git accede a la red. El [instalador](scripts/install-skills.sh) copia los archivos `SKILL.md` y conserva la configuración MCP. Puedes repetirlo con copias idénticas. Si encuentra una guía distinta con el mismo nombre, se detiene antes de copiar. Revisa las diferencias y respalda tu versión antes de actualizar.
+Solo Git accede a la red. El [instalador](scripts/install-skills.sh) copia los archivos `SKILL.md` y conserva la configuración MCP. Puedes repetirlo con copias idénticas. Si encuentra una guía distinta con el mismo nombre, se detiene antes de copiar. Para actualizar, revisa las diferencias, respalda tus cambios y añade `--force` al comando del instalador. Solo se reemplazan los archivos `SKILL.md` del paquete.
 
 ## Qué incluye este repositorio
 

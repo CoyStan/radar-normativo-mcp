@@ -24,7 +24,7 @@ Identifica tipo social, fecha y objeto del acuerdo, estatutos, cargo y facultade
 
 ## Trampas frecuentes
 
-- El límite de ingresos de la SAS se actualiza por separado. Para 2026 consulta el acuerdo publicado en el DOF el 26 de diciembre de 2025. No reutilices el monto para ejercicios distintos.
+- Para determinar el límite de ingresos de la SAS, revisa `vigencia` en Radar y consulta en el DOF el acuerdo anual de la Secretaría de Economía para el ejercicio fiscal aplicable. No reutilices el monto de otro ejercicio.
 - No apliques reglas de asamblea de la SA a toda sociedad. Distingue legislación mercantil federal, trámites locales y cláusulas estatutarias.
 
 ## Formato de respuesta

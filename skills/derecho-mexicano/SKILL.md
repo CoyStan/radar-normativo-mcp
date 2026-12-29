@@ -19,7 +19,7 @@ Para cotejar una cita, reconstruir una disposición en cierta fecha o seguir una
 ## Método paso a paso con Radar MCP
 
 1. Confirma nombre, ámbito y entidad con `search_laws`. Localiza la frase con `search_text` si falta el número.
-2. Lee con `resolve_urn(law_id="cpeum", unit_id="article:17")` o agrupa referencias con `resolve_many`. Usa `list_subarticles` para identificar la fracción o el inciso y `verify_text_hash` para cotejar la cita.
+2. Lee con `resolve_urn(law_id="cpeum", unit_id="article:17")` o agrupa referencias con `resolve_many`. Usa `list_subarticles` para identificar la fracción o el inciso y `verify_text_hash` para cotejar la cita. Con `find_relocated_nodes` busca disposiciones duplicadas o reubicadas. Confirma el traslado en las ediciones.
 3. Para una fecha anterior, elige la edición con `list_editions`, recupera la unidad con `resolve_at_snapshot` y contrasta versiones con `compare_units`.
 4. Sigue remisiones con `citations_from` y `citations_to`. Verifica en el texto las señales de `search_link_rot` y `search_faults`. Para una reforma hipotética usa `check_reform_impact` y explicita los supuestos.
 

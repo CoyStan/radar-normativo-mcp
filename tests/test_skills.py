@@ -18,7 +18,7 @@ SECTIONS = [
 ]
 TOOLS = {
     "search_laws", "search_text", "resolve_urn", "resolve_many", "list_subarticles",
-    "list_editions", "resolve_at_snapshot", "compare_units", "verify_text_hash",
+    "list_editions", "resolve_at_snapshot", "compare_units", "verify_text_hash", "find_relocated_nodes",
     "citations_to", "citations_from", "check_reform_impact", "search_link_rot", "search_faults",
 }
 FIELDS = {"law_id", "unit_id", "body_text_label", "current_text", "applies_now", "in_force",
@@ -53,6 +53,7 @@ class TestSkills(unittest.TestCase):
                     self.assertIn(rule, sections[-1])
 
     def test_tool_names(self):
+        used = set()
         for name in NAMES:
             with self.subTest(name=name):
                 doc = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
@@ -61,6 +62,8 @@ class TestSkills(unittest.TestCase):
                 self.assertTrue({"search_laws", "resolve_urn"} <= identifiers)
                 calls = set(re.findall(r"\b([a-z_]+)\(", doc))
                 self.assertLessEqual(calls, TOOLS)
+                used.update(identifiers & TOOLS)
+        self.assertEqual(used, TOOLS)
 
     def test_links(self):
         # Guides use radar_url at runtime. All static guide links are local.
@@ -103,12 +106,47 @@ class TestInstall(unittest.TestCase):
         self.assertEqual(local.read_text(encoding="utf-8"), "local")
         self.assertEqual(list(self.dest.iterdir()), [local.parent])
 
+    def test_force_updates_only_packaged_guides(self):
+        self.assertEqual(self.install("--dest", self.dest).returncode, 0)
+        extra = self.dest / "penal-mx" / "notes.md"
+        extra.write_text("local", encoding="utf-8")
+        for name in NAMES:
+            (self.dest / name / "SKILL.md").write_text("anterior", encoding="utf-8")
+        backup = self.root / "backup"
+        backup.hardlink_to(self.dest / "penal-mx" / "SKILL.md")
+        result = self.install("--dest", self.dest, "--force")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in NAMES:
+            path = Path(name) / "SKILL.md"
+            self.assertEqual((self.dest / path).read_bytes(), (SKILLS / path).read_bytes())
+        self.assertEqual(extra.read_text(encoding="utf-8"), "local")
+        self.assertEqual(backup.read_text(encoding="utf-8"), "anterior")
+
     def test_rejects_bad_arguments_and_symlinks(self):
-        for args in [(), ("--dest",), ("--dest", ""), ("--dest", "/"), ("--bad", "x")]:
-            self.assertNotEqual(self.install(*args).returncode, 0)
         self.dest.mkdir()
         link = self.root / "link"
         link.symlink_to(self.dest)
-        self.assertNotEqual(self.install("--dest", link).returncode, 0)
-        (self.dest / "fiscal-mx").symlink_to(self.root / "missing")
-        self.assertNotEqual(self.install("--dest", self.dest).returncode, 0)
+        file = self.root / "file"
+        file.write_text("local", encoding="utf-8")
+        for flags in [(), ("--force",)]:
+            for args in [(), ("--dest",), ("--bad", "x"), ("--dest", "x", "--dest", "y")]:
+                self.assertNotEqual(self.install(*flags, *args).returncode, 0)
+            for dest in ["", "/", "-x", file, link, link / "skills"]:
+                self.assertNotEqual(self.install(*flags, "--dest", dest).returncode, 0)
+        self.assertEqual(list(self.dest.iterdir()), [])
+
+    def test_force_refuses_skill_and_file_links_before_copying(self):
+        target = self.dest / "penal-mx"
+        self.dest.mkdir()
+        outside = self.root / "outside"
+        outside.write_text("local", encoding="utf-8")
+        target.symlink_to(self.root / "missing")
+        for flags in [(), ("--force",)]:
+            self.assertNotEqual(self.install(*flags, "--dest", self.dest).returncode, 0)
+        target.unlink()
+        target.mkdir()
+        (target / "SKILL.md").symlink_to(outside)
+        for flags in [(), ("--force",)]:
+            self.assertNotEqual(self.install(*flags, "--dest", self.dest).returncode, 0)
+        self.assertEqual(list(self.dest.iterdir()), [target])
+        self.assertEqual(outside.read_text(encoding="utf-8"), "local")
