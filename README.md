@@ -21,7 +21,7 @@ Endpoint remoto (Streamable HTTP, sin autenticación, solo lectura):
 claude mcp add --transport http radar-normativo-mx https://mcp.radar-normativo.com.mx/mcp
 ```
 
-**Opción 2 (plugin completo con el skill `derecho-mexicano`):**
+**Opción 2 (plugin completo con las ocho guías):**
 ```text
 /plugin marketplace add CoyStan/radar-normativo-mcp
 /plugin install radar-normativo-mx
@@ -57,13 +57,40 @@ Agrega este bloque en tu `.mcp.json` o configuración MCP:
 
 ---
 
+## Skills por materia para tu agente
+
+Conecta primero el MCP. Cada guía ayuda al agente a elegir la norma, comprobar la edición y citar el artículo con un enlace a Radar. El plugin de Claude Code ya incluye las ocho.
+
+| Skill | Qué consultar |
+| --- | --- |
+| [derecho-mexicano](skills/derecho-mexicano/SKILL.md) | Citas, ediciones históricas, remisiones y reformas |
+| [laboral-mx](skills/laboral-mx/SKILL.md) | Despido, finiquito, jornada, conciliación y REPSE |
+| [fiscal-mx](skills/fiscal-mx/SKILL.md) | Devoluciones, caducidad, CFDI y revocación |
+| [amparo-constitucional-mx](skills/amparo-constitucional-mx/SKILL.md) | Interés, plazos, suspensión, revisión e invalidez |
+| [penal-mx](skills/penal-mx/SKILL.md) | Audiencia inicial, cautelares y prueba ilícita |
+| [civil-familiar-mx](skills/civil-familiar-mx/SKILL.md) | Contratos, divorcio y alimentos por entidad |
+| [corporativo-mercantil-mx](skills/corporativo-mercantil-mx/SKILL.md) | Sociedades, asambleas, pagarés y arbitraje |
+| [datos-consumidor-mx](skills/datos-consumidor-mx/SKILL.md) | Derechos ARCO, avisos, PROFECO y garantías |
+
+### Instalación en una línea
+
+Desde una carpeta sin otro clon, con Git y una terminal POSIX, instala las guías para Codex.
+
+```sh
+git clone --depth 1 https://github.com/CoyStan/radar-normativo-mcp.git && sh radar-normativo-mcp/scripts/install-skills.sh --dest ~/.codex/skills
+```
+
+Si ya tienes el repositorio, ejecuta `sh scripts/install-skills.sh --dest ~/.codex/skills` desde su raíz. Para Claude Code o Cursor usa `~/.claude/skills` o `~/.cursor/skills` como destino.
+
+Solo Git accede a la red. El [instalador](scripts/install-skills.sh) copia los archivos `SKILL.md` y conserva la configuración MCP. Puedes repetirlo con copias idénticas. Si encuentra una guía distinta con el mismo nombre, se detiene antes de copiar. Revisa las diferencias y respalda tu versión antes de actualizar.
+
 ## Qué incluye este repositorio
 
 | Archivo | Propósito |
 | --- | --- |
 | `gemini-extension.json` + `GEMINI.md` | Extensión oficial para Google Gemini CLI |
 | `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` + `.mcp.json` | Plugin y marketplace ligero para Claude Code |
-| `skills/derecho-mexicano/SKILL.md` | Skill reutilizable para consultar y verificar leyes mexicanas con enlaces a Radar |
+| `skills/` y `scripts/install-skills.sh` | Ocho guías de consulta e instalador local |
 | `server.json` | Manifiesto para el registro oficial `registry.modelcontextprotocol.io` |
 | `SUBMISSION_KIT.md` | Guía lista para enviar a `claude.ai/directory/manage`, Gemini Connected Apps, Smithery, Glama y PulseMCP |
 

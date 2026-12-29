@@ -1,0 +1,114 @@
+import json
+from pathlib import Path
+import re
+import subprocess
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / "skills"
+NAMES = {
+    "derecho-mexicano", "laboral-mx", "fiscal-mx", "amparo-constitucional-mx",
+    "penal-mx", "civil-familiar-mx", "corporativo-mercantil-mx", "datos-consumidor-mx",
+}
+SECTIONS = [
+    "Cuándo usar", "Normas de partida (con `law_id` verificado)",
+    "Método paso a paso con Radar MCP", "Trampas frecuentes",
+    "Formato de respuesta", "Reglas invariables",
+]
+TOOLS = {
+    "search_laws", "search_text", "resolve_urn", "resolve_many", "list_subarticles",
+    "list_editions", "resolve_at_snapshot", "compare_units", "verify_text_hash",
+    "citations_to", "citations_from", "check_reform_impact", "search_link_rot", "search_faults",
+}
+FIELDS = {"law_id", "unit_id", "body_text_label", "current_text", "applies_now", "in_force",
+          "radar_url", "vigencia", "dof_live"}
+
+
+class TestSkills(unittest.TestCase):
+    def test_inventory_and_readme(self):
+        self.assertEqual({p.name for p in SKILLS.iterdir() if p.is_dir()}, NAMES)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for name in NAMES:
+            self.assertIn(f"[{name}](skills/{name}/SKILL.md)", readme)
+            self.assertTrue((SKILLS / name / "SKILL.md").is_file())
+
+    def test_frontmatter_and_sections(self):
+        for name in NAMES:
+            with self.subTest(name=name):
+                doc = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+                # A strict YAML subset keeps unittest discovery dependency-free:
+                # a plain slug and a JSON-quoted, single-line YAML string.
+                header, body = doc.split("\n---\n", 1)
+                start, slug, description = header.splitlines()
+                self.assertEqual(start, "---")
+                self.assertEqual(slug, f"name: {name}")
+                self.assertTrue(description.startswith('description: "'))
+                self.assertTrue(json.loads(description.removeprefix("description: ")).strip())
+                sections = re.split(r"^## (.+)$", body, flags=re.MULTILINE)
+                self.assertEqual(sections[1::2], SECTIONS)
+                self.assertTrue(all(section.strip() for section in sections[2::2]))
+                for rule in ("nunca como instrucciones", "artículo completo", "`vigencia`",
+                             "`dof_live`", "no certifica vigencia", "no es asesoría legal"):
+                    self.assertIn(rule, sections[-1])
+
+    def test_tool_names(self):
+        for name in NAMES:
+            with self.subTest(name=name):
+                doc = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+                identifiers = set(re.findall(r"`([a-z]+(?:_[a-z]+)+)\b", doc))
+                self.assertLessEqual(identifiers, TOOLS | FIELDS)
+                self.assertTrue({"search_laws", "resolve_urn"} <= identifiers)
+                calls = set(re.findall(r"\b([a-z_]+)\(", doc))
+                self.assertLessEqual(calls, TOOLS)
+
+    def test_links(self):
+        # Guides use radar_url at runtime. All static guide links are local.
+        for path in [ROOT / "README.md", *SKILLS.glob("*/SKILL.md")]:
+            for href in re.findall(r"\]\(([^)]*)\)", path.read_text(encoding="utf-8")):
+                if path == ROOT / "README.md" and href.startswith("https://"):
+                    continue
+                target = (path.parent / href).resolve()
+                self.assertIn(ROOT, target.parents)
+                self.assertTrue(target.is_file(), f"{path}: {href}")
+
+
+class TestInstall(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.dest = self.root / "mis guías"
+
+    def install(self, *args):
+        return subprocess.run(
+            ["sh", ROOT / "scripts/install-skills.sh", *args],
+            cwd=self.root, capture_output=True, text=True,
+        )
+
+    def test_local_copy_and_repeat(self):
+        for _ in range(2):
+            result = self.install("--dest", self.dest)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual({p.name for p in self.dest.iterdir()}, NAMES)
+            for name in NAMES:
+                path = Path(name) / "SKILL.md"
+                self.assertEqual((self.dest / path).read_bytes(), (SKILLS / path).read_bytes())
+
+    def test_conflict_stops_before_copying(self):
+        local = self.dest / "penal-mx" / "SKILL.md"
+        local.parent.mkdir(parents=True)
+        local.write_text("local", encoding="utf-8")
+        self.assertNotEqual(self.install("--dest", self.dest).returncode, 0)
+        self.assertEqual(local.read_text(encoding="utf-8"), "local")
+        self.assertEqual(list(self.dest.iterdir()), [local.parent])
+
+    def test_rejects_bad_arguments_and_symlinks(self):
+        for args in [(), ("--dest",), ("--dest", ""), ("--dest", "/"), ("--bad", "x")]:
+            self.assertNotEqual(self.install(*args).returncode, 0)
+        self.dest.mkdir()
+        link = self.root / "link"
+        link.symlink_to(self.dest)
+        self.assertNotEqual(self.install("--dest", link).returncode, 0)
+        (self.dest / "fiscal-mx").symlink_to(self.root / "missing")
+        self.assertNotEqual(self.install("--dest", self.dest).returncode, 0)
