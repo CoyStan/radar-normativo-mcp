@@ -1,12 +1,16 @@
 # Radar Normativo MX: Plugin MCP para Claude, Gemini, Codex y Cursor
 
-Conecta tu asistente de IA en segundos al registro público y de solo lectura de **legislación federal y estatal de México** de [Radar Normativo MX](https://radar-normativo.com.mx/):
+Consulta la legislación mexicana con el servidor público de solo lectura de [Radar Normativo MX](https://radar-normativo.com.mx/).
 
-- **824** leyes federales y estatales vigentes en el registro
-- **304,129** artículos y transitorios
-- **835,709** nodos subartículo con verificación criptográfica SHA-256
-- **17,878** ediciones históricas (reconstrucción por fecha desde 1917)
-- **152,651** referencias cruzadas entre leyes y simulador determinístico de impacto de reformas
+El [registro v2026.12.23-registry](https://mcp.radar-normativo.com.mx/v1/capabilities) del 23 de diciembre de 2026 contiene
+
+- **824** ordenamientos federales y estatales en el registro (constituciones, códigos, leyes y reglamentos)
+- **304,132** artículos y transitorios
+- **835,714** nodos sub-artículo
+- **152,676** remisiones textuales automatizadas
+- **17,878** ediciones históricas en **733 de 824** ordenamientos
+
+Las remisiones son menciones textuales automatizadas sin validación como dependencias jurídicas. La verificación SHA-256 comprueba la coincidencia con esta copia fechada. No acredita autenticidad oficial ni vigencia.
 
 Endpoint remoto (Streamable HTTP, sin autenticación, solo lectura):
 `https://mcp.radar-normativo.com.mx/mcp`
@@ -23,8 +27,7 @@ claude mcp add --transport http radar-normativo-mx https://mcp.radar-normativo.c
 
 **Opción 2 (plugin completo con las ocho guías):**
 ```text
-/plugin marketplace add CoyStan/radar-normativo-mcp
-/plugin install radar-normativo-mx
+/plugin install radar-normativo-mx --marketplace CoyStan/radar-normativo-mcp
 ```
 
 ### Claude.ai y Claude Desktop
@@ -32,6 +35,9 @@ claude mcp add --transport http radar-normativo-mx https://mcp.radar-normativo.c
 2. Pega la URL: `https://mcp.radar-normativo.com.mx/mcp` (sin autenticación).
 
 ### Google Gemini CLI
+
+Google anunció la [transición a Antigravity CLI](https://developers.googleblog.com/an-important-update-transitioning-gemini-cli-to-antigravity-cli/). Este comando corresponde a Gemini CLI. Si ya migraste, revisa la configuración MCP del nuevo cliente.
+
 ```bash
 gemini extensions install https://github.com/CoyStan/radar-normativo-mcp
 ```
@@ -42,11 +48,28 @@ gemini extensions install https://github.com/CoyStan/radar-normativo-mcp
 codex mcp add radar-normativo-mx --url https://mcp.radar-normativo.com.mx/mcp
 ```
 
-### Cursor / VS Code / clientes JSON estándar
-Agrega este bloque en tu `.mcp.json` o configuración MCP:
+### Cursor y GitHub Copilot CLI
+
+En Cursor usa `.cursor/mcp.json` para el proyecto o `~/.cursor/mcp.json` para tu usuario. En [Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-mcp-servers) usa `.mcp.json` en el proyecto. Si ya tienes servidores, agrega solo la entrada de Radar al mapa existente y conserva las demás.
+
 ```json
 {
   "mcpServers": {
+    "radar-normativo-mx": {
+      "type": "http",
+      "url": "https://mcp.radar-normativo.com.mx/mcp"
+    }
+  }
+}
+```
+
+### VS Code
+
+En [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configuration) usa `.vscode/mcp.json` y agrega la entrada al mapa `"servers"`.
+
+```json
+{
+  "servers": {
     "radar-normativo-mx": {
       "type": "http",
       "url": "https://mcp.radar-normativo.com.mx/mcp"
@@ -77,10 +100,10 @@ Conecta primero el MCP. Cada guía ayuda al agente a elegir la norma, comprobar 
 Desde una carpeta sin otro clon, con Git y una terminal POSIX, instala las guías para Codex.
 
 ```sh
-git clone --depth 1 https://github.com/CoyStan/radar-normativo-mcp.git && sh radar-normativo-mcp/scripts/install-skills.sh --dest ~/.codex/skills
+git clone --depth 1 https://github.com/CoyStan/radar-normativo-mcp.git && sh radar-normativo-mcp/scripts/install-skills.sh --dest ~/.agents/skills
 ```
 
-Si ya tienes el repositorio, ejecuta `sh scripts/install-skills.sh --dest ~/.codex/skills` desde su raíz. Para Claude Code o Cursor usa `~/.claude/skills` o `~/.cursor/skills` como destino.
+Si ya tienes el repositorio, ejecuta `sh scripts/install-skills.sh --dest ~/.agents/skills` desde su raíz. Si tu instalación de Codex usa `~/.codex/skills`, conserva ese destino. Para Claude Code, Cursor o Gemini CLI usa `~/.claude/skills`, `~/.cursor/skills` o `~/.gemini/skills`, respectivamente.
 
 Solo Git accede a la red. El [instalador](scripts/install-skills.sh) copia los archivos `SKILL.md` y conserva la configuración MCP. Puedes repetirlo con copias idénticas. Si encuentra una guía distinta con el mismo nombre, se detiene antes de copiar. Para actualizar, revisa las diferencias, respalda tus cambios y añade `--force` al comando del instalador. Solo se reemplazan los archivos `SKILL.md` del paquete.
 
@@ -88,7 +111,7 @@ Solo Git accede a la red. El [instalador](scripts/install-skills.sh) copia los a
 
 | Archivo | Propósito |
 | --- | --- |
-| `gemini-extension.json` + `GEMINI.md` | Extensión oficial para Google Gemini CLI |
+| `gemini-extension.json` + `GEMINI.md` | Extensión de Radar Normativo MX para Gemini CLI |
 | `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` + `.mcp.json` | Plugin y marketplace ligero para Claude Code |
 | `skills/` y `scripts/install-skills.sh` | Ocho guías de consulta e instalador local |
 | `server.json` | Manifiesto para el registro oficial `registry.modelcontextprotocol.io` |
@@ -96,7 +119,7 @@ Solo Git accede a la red. El [instalador](scripts/install-skills.sh) copia los a
 
 ## English summary
 
-Lightweight, zero-bloat plugin and extension package connecting **Claude Code**, **Claude.ai / Claude Desktop**, **Google Gemini CLI**, **Gemini Connected Apps**, **OpenAI Codex**, **Cursor**, and **VS Code** to the public read-only **Radar Normativo MX** remote MCP server (`https://mcp.radar-normativo.com.mx/mcp`). Covers 824 Mexican federal and state laws, 17,878 historical editions since 1917, SHA-256 text verification, citation graphs, and reform impact simulation.
+Lightweight, zero-bloat plugin and extension package connecting **Claude Code**, **Claude.ai / Claude Desktop**, **Google Gemini CLI**, **Gemini Connected Apps**, **OpenAI Codex**, **Cursor**, and **VS Code** to the public read-only **Radar Normativo MX** remote MCP server (`https://mcp.radar-normativo.com.mx/mcp`). Covers 824 Mexican federal and state instruments, 17,878 historical editions across 733 instruments, SHA-256 checks against dated copies, automated textual references, and reform impact simulation.
 
 ## Aviso legal
 

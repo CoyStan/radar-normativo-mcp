@@ -1,7 +1,7 @@
 {
   "name": "radar-normativo-mx",
-  "version": "1.0.0",
-  "description": "Public read-only MCP plugin and legal-verification skill for Mexican federal and state legislation (824 laws, 17,878 historical editions since 1917, SHA-256 verification, citations, and reform impact simulation).",
+  "version": "1.1.0",
+  "description": "Read-only MCP plugin and skills for Mexican federal and state legislation. Compare dated texts, check SHA-256 hashes, trace automated textual references and simulate reform impacts.",
   "author": {
     "name": "CoyStan",
     "url": "https://radar-normativo.com.mx"
@@ -20,5 +20,7 @@
     "radar-normativo"
   ],
   "mcpServers": "./.mcp.json",
-  "skills": "./skills/"
+  "skills": "./skills/",
+  "privacyPolicyUrl": "https://radar-normativo.com.mx/privacidad.html",
+  "icon": "./.claude-plugin/icon.png"
 }

@@ -1,11 +1,14 @@
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
+import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
+MCP_URL = "https://mcp.radar-normativo.com.mx/mcp"
 SKILLS = ROOT / "skills"
 NAMES = {
     "derecho-mexicano", "laboral-mx", "fiscal-mx", "amparo-constitucional-mx",
@@ -22,7 +25,8 @@ TOOLS = {
     "citations_to", "citations_from", "check_reform_impact", "search_link_rot", "search_faults",
 }
 FIELDS = {"law_id", "unit_id", "body_text_label", "current_text", "applies_now", "in_force",
-          "radar_url", "vigencia", "dof_live"}
+          "radar_url", "vigencia", "dof_live", "conditional_start", "partially_deferred",
+          "missing_content"}
 
 
 class TestSkills(unittest.TestCase):
@@ -65,6 +69,60 @@ class TestSkills(unittest.TestCase):
                 used.update(identifiers & TOOLS)
         self.assertEqual(used, TOOLS)
 
+    @unittest.skipIf(os.environ.get("RADAR_OFFLINE") == "1", "offline mode")
+    def test_live_mcp_endpoint_tools_list(self) -> None:
+        req = urllib.request.Request(
+            MCP_URL,
+            data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}).encode("utf-8"),
+            headers={
+                "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream",
+                "User-Agent": "radar-normativo-mcp-ci/1.0",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=15) as resp:
+            self.assertEqual(resp.status, 200)
+            raw = resp.read().decode("utf-8")
+        for line in raw.splitlines():
+            if line.startswith("data:"):
+                raw = line[5:].strip()
+                break
+        payload = json.loads(raw)
+        tools = payload["result"]["tools"]
+        self.assertGreaterEqual(len(tools), 15)
+        schemas = {tool["name"]: tool["inputSchema"]["properties"] for tool in tools}
+        self.assertLessEqual(TOOLS, set(schemas))
+        for path in SKILLS.glob("*/SKILL.md"):
+            doc = path.read_text(encoding="utf-8")
+            for tool, args in re.findall(r"\b([a-z_]+)\(([^)]*)\)", doc):
+                self.assertIn(tool, schemas, str(path))
+                params = set(re.findall(r"\b([a-z_]+)\s*=", args))
+                self.assertLessEqual(params, set(schemas[tool]), str(path))
+        for tool in tools:
+            self.assertTrue(tool["annotations"]["readOnlyHint"])
+            self.assertFalse(tool["annotations"]["destructiveHint"])
+
+    def test_fault_searches_are_scoped(self):
+        for path in SKILLS.glob("*/SKILL.md"):
+            doc = path.read_text(encoding="utf-8")
+            for args in re.findall(r"\bsearch_faults\s*\(([^)]*)\)", doc):
+                self.assertRegex(args, r'(?:^|,)\s*law_id\s*=\s*"[^"]+"', str(path))
+
+    def test_representative_law_ids(self):
+        for name, law in {
+            "penal-mx": "cnpp",
+            "amparo-constitucional-mx": "lamp",
+            "fiscal-mx": "cff",
+            "laboral-mx": "reforma-laboral",
+            "civil-familiar-mx": "codigo-nacional-de-procedimientos-civiles-y-familiares",
+            "corporativo-mercantil-mx": "lgsm",
+            "datos-consumidor-mx": "lfpdppp",
+            "derecho-mexicano": "cpeum",
+        }.items():
+            doc = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn(f"(`{law}`)", doc, name)
+
     def test_links(self):
         # Guides use radar_url at runtime. All static guide links are local.
         for path in [ROOT / "README.md", *SKILLS.glob("*/SKILL.md")]:
@@ -97,6 +155,31 @@ class TestInstall(unittest.TestCase):
             for name in NAMES:
                 path = Path(name) / "SKILL.md"
                 self.assertEqual((self.dest / path).read_bytes(), (SKILLS / path).read_bytes())
+
+    def test_symlinked_ancestor(self):
+        real = self.root / "private" / "var"
+        real.mkdir(parents=True)
+        link = self.root / "var"
+        link.symlink_to(real, target_is_directory=True)
+        result = self.install("--dest", link / "nested" / "skills")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual({p.name for p in (real / "nested/skills").iterdir()}, NAMES)
+
+    def test_empty_skill_directory_recovers(self):
+        target = self.dest / "penal-mx"
+        target.mkdir(parents=True)
+        result = self.install("--dest", self.dest)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(list(target.iterdir()), [target / "SKILL.md"])
+        self.assertEqual((target / "SKILL.md").read_bytes(),
+                         (SKILLS / "penal-mx/SKILL.md").read_bytes())
+
+    def test_nonempty_directory_without_guide_is_preserved(self):
+        target = self.dest / "penal-mx"
+        target.mkdir(parents=True)
+        (target / ".notes").touch()
+        self.assertNotEqual(self.install("--dest", self.dest, "--force").returncode, 0)
+        self.assertEqual(list(target.iterdir()), [target / ".notes"])
 
     def test_conflict_stops_before_copying(self):
         local = self.dest / "penal-mx" / "SKILL.md"
@@ -131,7 +214,7 @@ class TestInstall(unittest.TestCase):
         for flags in [(), ("--force",)]:
             for args in [(), ("--dest",), ("--bad", "x"), ("--dest", "x", "--dest", "y")]:
                 self.assertNotEqual(self.install(*flags, *args).returncode, 0)
-            for dest in ["", "/", "-x", file, link, link / "skills"]:
+            for dest in ["", "/", "-x", file, link, str(link) + "/"]:
                 self.assertNotEqual(self.install(*flags, "--dest", dest).returncode, 0)
         self.assertEqual(list(self.dest.iterdir()), [])
 
