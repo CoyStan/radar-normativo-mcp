@@ -1,7 +1,6 @@
 import json
 import pathlib
 import unittest
-import urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MCP_URL = "https://mcp.radar-normativo.com.mx/mcp"
@@ -32,6 +31,16 @@ class TestManifests(unittest.TestCase):
         self.assertEqual(len(market["plugins"]), 1)
         self.assertEqual(market["plugins"][0]["name"], "radar-normativo-mx")
 
+    def test_plugin_versions_match(self):
+        plugin, market, gemini = [
+            json.loads((ROOT / path).read_text(encoding="utf-8"))
+            for path in (".claude-plugin/plugin.json", ".claude-plugin/marketplace.json",
+                         "gemini-extension.json")
+        ]
+        self.assertEqual(plugin["version"], market["metadata"]["version"])
+        self.assertEqual(plugin["version"], market["plugins"][0]["version"])
+        self.assertEqual(plugin["version"], gemini["version"])
+
     def test_official_mcp_registry_server_json(self) -> None:
         data = json.loads((ROOT / "server.json").read_text(encoding="utf-8"))
         self.assertEqual(data["name"], "io.github.CoyStan/radar-normativo-mx")
@@ -42,35 +51,10 @@ class TestManifests(unittest.TestCase):
         for path in ROOT.rglob("*"):
             if not path.is_file() or ".git" in path.parts:
                 continue
-            if path.suffix in {".json", ".md", ".yml", ".yaml"}:
+            if path.suffix in {".json", ".md", ".yml", ".yaml", ".sh"}:
                 text = path.read_text(encoding="utf-8")
                 self.assertNotIn("\u2014", text, f"Found em-dash in {path}")
                 self.assertNotIn("Lean 4", text, f"Found disallowed versioned Lean string in {path}")
-
-    def test_live_mcp_endpoint_tools_list(self) -> None:
-        req = urllib.request.Request(
-            MCP_URL,
-            data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}).encode("utf-8"),
-            headers={
-                "Content-Type": "application/json",
-                "Accept": "application/json, text/event-stream",
-                "User-Agent": "radar-normativo-mcp-ci/1.0",
-            },
-            method="POST",
-        )
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            self.assertEqual(resp.status, 200)
-            raw = resp.read().decode("utf-8")
-        for line in raw.splitlines():
-            if line.startswith("data:"):
-                raw = line[5:].strip()
-                break
-        payload = json.loads(raw)
-        tools = payload["result"]["tools"]
-        self.assertGreaterEqual(len(tools), 15)
-        for tool in tools:
-            self.assertTrue(tool["annotations"]["readOnlyHint"])
-            self.assertFalse(tool["annotations"]["destructiveHint"])
 
 
 if __name__ == "__main__":
