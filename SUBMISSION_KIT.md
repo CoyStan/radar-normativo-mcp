@@ -106,7 +106,7 @@ En **Submit new** elige **Plugin bundle**.
 | --- | --- | --- |
 | Source | Repository | `https://github.com/CoyStan/radar-normativo-mcp` |
 | Source | Plugin path | `plugin` |
-| Source | Branch or tag | `v1.2.1` |
+| Source | Branch or tag | `v1.2.2` |
 | Source | Validate | Ejecútalo y corrige lo que marque como **Blocking** o **Will be refused** |
 | Listing details | Nombre y descripción | Se leen de `plugin.json` y del README |
 | Data handling | Reads or stores personal data | **PENDIENTE**. Propuesta: `No`. Las guías piden enviar a Radar solo la referencia legal y el pasaje de ley citado. El documento lo lee Claude en la conversación |
@@ -130,11 +130,11 @@ La aprobación no publica nada. Cada ficha queda fuera del directorio hasta este
 
 ### Versiones siguientes
 
-El directorio sigue la etiqueta `v1.2.0`, que no cambia de commit. Para publicar la 1.2.1:
+El directorio sigue la etiqueta `v1.2.0`, que no cambia de commit. Para publicar la 1.2.2:
 
 1. Sube `version` en `plugin.json`, en los dos lugares de `marketplace.json` y en `gemini-extension.json`. No reutilices un número ni muevas una etiqueta.
-2. Crea la etiqueta `v1.2.1` y espera a que pase CI.
-3. En el portal, en **Settings** del plugin, cambia **Tracked branch or tag** a `v1.2.1` y guarda. No se puede cambiar mientras el plugin está en revisión.
+2. Crea la etiqueta `v1.2.2` y espera a que pase CI.
+3. En el portal, en **Settings** del plugin, cambia **Tracked branch or tag** a `v1.2.2` y guarda. No se puede cambiar mientras el plugin está en revisión.
 4. Cuando pase, selecciona **Publish**.
 
 Avisa a Anthropic si cambian las herramientas, sus descripciones, el tratamiento de datos o la URL.

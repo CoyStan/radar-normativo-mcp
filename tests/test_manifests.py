@@ -24,7 +24,8 @@ class TestManifests(unittest.TestCase):
 
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(plugin["name"], "radar-normativo-mx")
-        self.assertEqual(plugin["mcpServers"], "./.mcp.json")
+        self.assertNotIn("mcpServers", plugin)
+        self.assertEqual(plugin["displayName"], "Radar Normativo MX")
         self.assertTrue((ROOT / "skills/derecho-mexicano/SKILL.md").is_file())
 
         market = json.loads((ROOT / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
@@ -71,6 +72,8 @@ class TestManifests(unittest.TestCase):
             if path.suffix.lower() != ".png":
                 head = path.read_bytes()[:2]
                 self.assertNotEqual(head, b"#!", f"Shebang disallowed in plugin/: {path}")
+        self.assertNotIn(".mcp.json", (plugin_dir / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+        self.assertNotIn("install", (plugin_dir / "README.md").read_text(encoding="utf-8").lower())
         self.assertEqual(
             (plugin_dir / ".claude-plugin/plugin.json").read_text(encoding="utf-8"),
             (ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"),
