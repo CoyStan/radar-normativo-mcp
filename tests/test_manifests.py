@@ -61,5 +61,34 @@ class TestManifests(unittest.TestCase):
                 self.assertNotIn("Lean 4", text, f"Found disallowed versioned Lean string in {path}")
 
 
+    def test_directory_plugin_subfolder_is_pure_and_in_sync(self) -> None:
+        plugin_dir = ROOT / "plugin"
+        allowed_suffixes = {".md", ".txt", ".json", ".yaml", ".yml", ".png", ""}
+        for path in plugin_dir.rglob("*"):
+            if not path.is_file():
+                continue
+            self.assertIn(path.suffix.lower(), allowed_suffixes, f"Disallowed file in plugin/: {path}")
+            if path.suffix.lower() != ".png":
+                head = path.read_bytes()[:2]
+                self.assertNotEqual(head, b"#!", f"Shebang disallowed in plugin/: {path}")
+        self.assertEqual(
+            (plugin_dir / ".claude-plugin/plugin.json").read_text(encoding="utf-8"),
+            (ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"),
+        )
+        self.assertEqual(
+            (plugin_dir / ".mcp.json").read_text(encoding="utf-8"),
+            (ROOT / ".mcp.json").read_text(encoding="utf-8"),
+        )
+        root_skills = sorted(p.relative_to(ROOT / "skills") for p in (ROOT / "skills").rglob("SKILL.md"))
+        plugin_skills = sorted(p.relative_to(plugin_dir / "skills") for p in (plugin_dir / "skills").rglob("SKILL.md"))
+        self.assertEqual(plugin_skills, root_skills)
+        for rel in root_skills:
+            self.assertEqual(
+                (plugin_dir / "skills" / rel).read_bytes(),
+                (ROOT / "skills" / rel).read_bytes(),
+                f"Skill drift in plugin/skills/{rel}",
+            )
+
+
 if __name__ == "__main__":
     unittest.main()

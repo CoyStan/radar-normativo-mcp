@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "Plugin oficial de Radar Normativo MX para consultar y verificar legislación mexicana por MCP.",
-    "version": "1.2.0"
+    "version": "1.2.1"
   },
   "plugins": [
     {
       "name": "radar-normativo-mx",
-      "source": "./",
+      "source": "./plugin",
       "description": "Conector de solo lectura y once guías para la legislación federal y estatal de México. Audita las citas de un documento, contrasta políticas laborales con la reforma de jornada de 2027, sigue remisiones y simula reformas. Referencia documental. No es asesoría legal.",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "author": {
         "name": "Quetzali Ramírez Guillén",
         "url": "https://radar-normativo.com.mx"

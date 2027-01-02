@@ -105,8 +105,8 @@ En **Submit new** elige **Plugin bundle**.
 | Paso del portal | Campo | Valor |
 | --- | --- | --- |
 | Source | Repository | `https://github.com/CoyStan/radar-normativo-mcp` |
-| Source | Plugin path | Vacío. El plugin está en la raíz |
-| Source | Branch or tag | `v1.2.0` |
+| Source | Plugin path | `plugin` |
+| Source | Branch or tag | `v1.2.1` |
 | Source | Validate | Ejecútalo y corrige lo que marque como **Blocking** o **Will be refused** |
 | Listing details | Nombre y descripción | Se leen de `plugin.json` y del README |
 | Data handling | Reads or stores personal data | **PENDIENTE**. Propuesta: `No`. Las guías piden enviar a Radar solo la referencia legal y el pasaje de ley citado. El documento lo lee Claude en la conversación |
