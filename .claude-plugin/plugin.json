@@ -1,6 +1,6 @@
 {
   "name": "radar-normativo-mx",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Read-only connector and eleven skills for Mexican federal and state legislation. Audit the citations of a document, contrast workplace policies with the 2027 working-time reform, trace references and simulate reform impacts. Documentary reference, not legal advice.",
   "author": {
     "name": "Quetzali Ramírez Guillén",

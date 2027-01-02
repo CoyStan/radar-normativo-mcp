@@ -19,4 +19,4 @@ jobs:
       - name: Run manifest and live MCP tests
         run: python3 -m unittest discover -s tests -v
       - name: Validate for the Claude plugin directory
-        run: npx --yes @anthropic-ai/claude-code@2.1.326 plugin validate --profile directory --strict .
+        run: npx --yes @anthropic-ai/claude-code@2.1.326 plugin validate --profile directory --strict plugin && npx --yes @anthropic-ai/claude-code@2.1.326 plugin validate --profile directory --strict .
