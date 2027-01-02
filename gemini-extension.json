@@ -1,6 +1,6 @@
 {
   "name": "radar-normativo-mx",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Acceso de solo lectura a 824 ordenamientos federales y estatales de México, 17,878 ediciones históricas en 733 ordenamientos, verificación SHA-256, grafo de citas y simulador de reformas vía Radar Normativo MX.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {

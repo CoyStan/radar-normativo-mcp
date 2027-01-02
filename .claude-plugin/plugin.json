@@ -1,9 +1,9 @@
 {
   "name": "radar-normativo-mx",
-  "version": "1.1.0",
-  "description": "Read-only MCP plugin and skills for Mexican federal and state legislation. Compare dated texts, check SHA-256 hashes, trace automated textual references and simulate reform impacts.",
+  "version": "1.2.0",
+  "description": "Read-only connector and eleven skills for Mexican federal and state legislation. Audit the citations of a document, contrast workplace policies with the 2027 working-time reform, trace references and simulate reform impacts. Documentary reference, not legal advice.",
   "author": {
-    "name": "CoyStan",
+    "name": "Quetzali Ramírez Guillén",
     "url": "https://radar-normativo.com.mx"
   },
   "homepage": "https://radar-normativo.com.mx/?view=construye",

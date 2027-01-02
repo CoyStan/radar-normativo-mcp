@@ -2,7 +2,7 @@
   "mcpServers": {
     "radar-normativo-mx": {
       "type": "http",
-      "url": "https://mcp.radar-normativo.com.mx/mcp"
+      "url": "https://mcp.radar-normativo.com.mx/mcp/claude"
     }
   }
 }

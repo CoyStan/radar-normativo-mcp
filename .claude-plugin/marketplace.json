@@ -1,21 +1,21 @@
 {
   "name": "radar-normativo-mx",
   "owner": {
-    "name": "CoyStan",
+    "name": "Quetzali Ramírez Guillén",
     "url": "https://radar-normativo.com.mx"
   },
   "metadata": {
     "description": "Plugin oficial de Radar Normativo MX para consultar y verificar legislación mexicana por MCP.",
-    "version": "1.1.0"
+    "version": "1.2.0"
   },
   "plugins": [
     {
       "name": "radar-normativo-mx",
       "source": "./",
-      "description": "Consulta y verificación de 824 ordenamientos federales y estatales de México, 17,878 ediciones históricas en 733 ordenamientos, citas cruzadas y simulador de impacto de reformas.",
-      "version": "1.1.0",
+      "description": "Conector de solo lectura y once guías para la legislación federal y estatal de México. Audita las citas de un documento, contrasta políticas laborales con la reforma de jornada de 2027, sigue remisiones y simula reformas. Referencia documental. No es asesoría legal.",
+      "version": "1.2.0",
       "author": {
-        "name": "CoyStan",
+        "name": "Quetzali Ramírez Guillén",
         "url": "https://radar-normativo.com.mx"
       },
       "homepage": "https://radar-normativo.com.mx/?view=construye",

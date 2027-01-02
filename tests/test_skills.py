@@ -9,10 +9,12 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 MCP_URL = "https://mcp.radar-normativo.com.mx/mcp"
+CLAUDE_MCP_URL = MCP_URL + "/claude"
 SKILLS = ROOT / "skills"
 NAMES = {
     "derecho-mexicano", "laboral-mx", "fiscal-mx", "amparo-constitucional-mx",
     "penal-mx", "civil-familiar-mx", "corporativo-mercantil-mx", "datos-consumidor-mx",
+    "auditar-citas-mx", "cumplimiento-laboral-2027-mx", "impacto-reforma-mx",
 }
 SECTIONS = [
     "Cuándo usar", "Normas de partida (con `law_id` verificado)",
@@ -26,7 +28,10 @@ TOOLS = {
 }
 FIELDS = {"law_id", "unit_id", "body_text_label", "current_text", "applies_now", "in_force",
           "radar_url", "vigencia", "dof_live", "conditional_start", "partially_deferred",
-          "missing_content"}
+          "missing_content", "match_type", "no_match", "retrieved_at_utc", "selected_edition_published_at",
+          "edition_published_at", "from_edition", "to_edition",
+          # check_reform_impact
+          "repeal_article", "repeal_fraction", "insert_paragraph", "at_ordinal"}
 
 
 class TestSkills(unittest.TestCase):
@@ -71,8 +76,13 @@ class TestSkills(unittest.TestCase):
 
     @unittest.skipIf(os.environ.get("RADAR_OFFLINE") == "1", "offline mode")
     def test_live_mcp_endpoint_tools_list(self) -> None:
+        for url in (MCP_URL, CLAUDE_MCP_URL):
+            with self.subTest(url=url):
+                self.check_live_tools(url)
+
+    def check_live_tools(self, url):
         req = urllib.request.Request(
-            MCP_URL,
+            url,
             data=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}}).encode("utf-8"),
             headers={
                 "Content-Type": "application/json",
@@ -102,12 +112,40 @@ class TestSkills(unittest.TestCase):
         for tool in tools:
             self.assertTrue(tool["annotations"]["readOnlyHint"])
             self.assertFalse(tool["annotations"]["destructiveHint"])
+            if url == CLAUDE_MCP_URL:
+                self.assertTrue(tool["title"].strip())
+                self.assertEqual(tool["annotations"]["title"], tool["title"])
+                schema = json.dumps(tool["inputSchema"])
+                for word in ("oneOf", "anyOf", "allOf"):
+                    self.assertNotIn(f'"{word}"', schema, tool["name"])
 
     def test_fault_searches_are_scoped(self):
         for path in SKILLS.glob("*/SKILL.md"):
             doc = path.read_text(encoding="utf-8")
             for args in re.findall(r"\bsearch_faults\s*\(([^)]*)\)", doc):
                 self.assertRegex(args, r'(?:^|,)\s*law_id\s*=\s*"[^"]+"', str(path))
+            # This one names the two ends of a reference and has no law_id.
+            for args in re.findall(r"\bsearch_link_rot\s*\(([^)]*)\)", doc):
+                self.assertRegex(args, r'(?:^|,)\s*(?:source|target)_law_id\s*=\s*"[^"]+"', str(path))
+                self.assertNotRegex(args, r"(?:^|,)\s*law_id\s*=", str(path))
+
+    def test_document_skills_keep_their_guardrails(self):
+        """What a wrong answer costs: a true quotation called false, a wrong year, a wrong limit."""
+        for name, texts in {
+            "auditar-citas-mx": ("**NO CONCLUYENTE**", "tres palabras completas y 12 caracteres",
+                                 "usa `edition_published_at`", "No concluyas que es inventado"),
+            "cumplimiento-laboral-2027-mx": (
+                "`vigencia.events[].schedule.steps`", "46 horas ordinarias y 9 extraordinarias",
+                "Tramo adicional del art. 68 (hasta cuatro horas semanales, con doscientos por ciento más)",
+                "no suman más de doce horas", "Nunca escribas «cumple» ni «incumple»",
+                "obligatoria cuando la respuesta la trae"),
+            "impacto-reforma-mx": ('search_link_rot(target_law_id="cff")', 'search_faults(law_id="cff")',
+                                   "exige `fraction`", "exige `at_ordinal`",
+                                   "obligatoria cuando la respuesta la trae"),
+        }.items():
+            doc = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            for text in texts:
+                self.assertIn(text, doc, name)
 
     def test_representative_law_ids(self):
         for name, law in {
@@ -119,6 +157,9 @@ class TestSkills(unittest.TestCase):
             "corporativo-mercantil-mx": "lgsm",
             "datos-consumidor-mx": "lfpdppp",
             "derecho-mexicano": "cpeum",
+            "auditar-citas-mx": "cff",
+            "cumplimiento-laboral-2027-mx": "reforma-laboral",
+            "impacto-reforma-mx": "cff",
         }.items():
             doc = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
             self.assertIn(f"(`{law}`)", doc, name)

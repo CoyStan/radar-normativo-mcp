@@ -4,6 +4,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 MCP_URL = "https://mcp.radar-normativo.com.mx/mcp"
+CLAUDE_MCP_URL = MCP_URL + "/claude"
 
 
 class TestManifests(unittest.TestCase):
@@ -19,7 +20,7 @@ class TestManifests(unittest.TestCase):
         mcp = json.loads((ROOT / ".mcp.json").read_text(encoding="utf-8"))
         server = mcp["mcpServers"]["radar-normativo-mx"]
         self.assertEqual(server["type"], "http")
-        self.assertEqual(server["url"], MCP_URL)
+        self.assertEqual(server["url"], CLAUDE_MCP_URL)
 
         plugin = json.loads((ROOT / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
         self.assertEqual(plugin["name"], "radar-normativo-mx")
@@ -30,6 +31,9 @@ class TestManifests(unittest.TestCase):
         self.assertEqual(market["name"], "radar-normativo-mx")
         self.assertEqual(len(market["plugins"]), 1)
         self.assertEqual(market["plugins"][0]["name"], "radar-normativo-mx")
+        self.assertIn("once guías", market["plugins"][0]["description"])
+        self.assertIn("eleven skills", plugin["description"])
+        self.assertEqual(len(list((ROOT / "skills").glob("*/SKILL.md"))), 11)
 
     def test_plugin_versions_match(self):
         plugin, market, gemini = [
