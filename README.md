@@ -12,27 +12,50 @@ El [registro v2026.12.23-registry](https://mcp.radar-normativo.com.mx/v1/capabil
 
 Las remisiones son menciones textuales automatizadas sin validación como dependencias jurídicas. La verificación SHA-256 comprueba la coincidencia con esta copia fechada. No acredita autenticidad oficial ni vigencia.
 
-Endpoint remoto (Streamable HTTP, sin autenticación, solo lectura):
-`https://mcp.radar-normativo.com.mx/mcp`
+Direcciones remotas (Streamable HTTP, sin autenticación, solo lectura):
+
+- Claude: `https://mcp.radar-normativo.com.mx/mcp/claude`
+- Otros clientes: `https://mcp.radar-normativo.com.mx/mcp`
+
+Las dos consultan los mismos datos con las mismas quince herramientas.
+
+## Cobertura y límites
+
+- **Texto consolidado.** Cada ley trae la fecha de su edición. Las alertas de vigencia se revisaron hasta el **11 de diciembre de 2026**.
+- **DOF.** `dof_live` añade los decretos federales publicados después de cada edición. Su fecha de revisión (`last_checked_utc`) es otra y más reciente que la de las alertas.
+- **Fuera del servicio.** Jurisprudencia y tesis, sentencias de amparo, fallos de la Corte IDH, normas oficiales mexicanas y periódicos oficiales de los estados.
+- **Uso.** Es una herramienta documental. No da asesoría legal, no dictamina cumplimiento y no certifica vigencia. No envíes datos personales ni documentos reservados.
 
 ---
 
 ## Instalación rápida
 
-### Claude Code
-**Opción 1 (un comando):**
-```bash
-claude mcp add --transport http radar-normativo-mx https://mcp.radar-normativo.com.mx/mcp
-```
-
-**Opción 2 (plugin completo con las ocho guías):**
-```text
-/plugin install radar-normativo-mx --marketplace CoyStan/radar-normativo-mcp
-```
-
 ### Claude.ai y Claude Desktop
-1. Abre **Settings -> Connectors -> Add custom connector**.
-2. Pega la URL: `https://mcp.radar-normativo.com.mx/mcp` (sin autenticación).
+
+1. Abre [Conectores](https://claude.ai/customize/connectors).
+2. Elige **Add** y después **Add custom connector**.
+3. Pega `https://mcp.radar-normativo.com.mx/mcp/claude` y confirma. No pide iniciar sesión.
+
+El plan Free admite un conector personalizado. En Team y Enterprise lo agrega una persona propietaria en la configuración de la organización.
+
+### Claude Cowork
+
+1. En la barra lateral abre **Customize** y luego **Plugins**.
+2. Elige **Add marketplace** y escribe `CoyStan/radar-normativo-mcp`.
+3. Instala **radar-normativo-mx** y conecta Radar en la pestaña **Connectors** del plugin.
+
+### Claude Code
+
+```bash
+claude plugin marketplace add CoyStan/radar-normativo-mcp
+claude plugin install radar-normativo-mx@radar-normativo-mx
+```
+
+El conector solo aporta las quince herramientas. El plugin las incluye y añade las once guías de trabajo. Para conectar solo el servidor usa este comando.
+
+```bash
+claude mcp add --transport http radar-normativo-mx https://mcp.radar-normativo.com.mx/mcp/claude
+```
 
 ### Google Gemini CLI
 
@@ -82,7 +105,7 @@ En [VS Code](https://code.visualstudio.com/docs/agents/reference/mcp-configurati
 
 ## Skills por materia para tu agente
 
-Conecta primero el MCP. Cada guía ayuda al agente a elegir la norma, comprobar la edición y citar el artículo con un enlace a Radar. El plugin de Claude Code ya incluye las ocho.
+Conecta primero el MCP. Cada guía ayuda al agente a elegir la norma, comprobar la edición y citar el artículo con un enlace a Radar. El plugin de Claude ya incluye las once. Las tres últimas trabajan sobre un documento que tú entregas.
 
 | Skill | Qué consultar |
 | --- | --- |
@@ -94,6 +117,9 @@ Conecta primero el MCP. Cada guía ayuda al agente a elegir la norma, comprobar 
 | [civil-familiar-mx](skills/civil-familiar-mx/SKILL.md) | Contratos, divorcio y alimentos por entidad |
 | [corporativo-mercantil-mx](skills/corporativo-mercantil-mx/SKILL.md) | Sociedades, asambleas, pagarés y arbitraje |
 | [datos-consumidor-mx](skills/datos-consumidor-mx/SKILL.md) | Derechos ARCO, avisos, PROFECO y garantías |
+| [auditar-citas-mx](skills/auditar-citas-mx/SKILL.md) | Las citas de una demanda, contrato o dictamen, una por una |
+| [cumplimiento-laboral-2027-mx](skills/cumplimiento-laboral-2027-mx/SKILL.md) | Horarios, tiempo extra y registro de jornada frente a las reglas de 2027 |
+| [impacto-reforma-mx](skills/impacto-reforma-mx/SKILL.md) | Las remisiones que afecta un proyecto de decreto |
 
 ### Instalación en una línea
 
@@ -112,14 +138,14 @@ Solo Git accede a la red. El [instalador](scripts/install-skills.sh) copia los a
 | Archivo | Propósito |
 | --- | --- |
 | `gemini-extension.json` + `GEMINI.md` | Extensión de Radar Normativo MX para Gemini CLI |
-| `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` + `.mcp.json` | Plugin y marketplace ligero para Claude Code |
-| `skills/` y `scripts/install-skills.sh` | Ocho guías de consulta e instalador local |
+| `.claude-plugin/plugin.json` + `.claude-plugin/marketplace.json` + `.mcp.json` | Plugin y marketplace para Claude Code y Claude Cowork |
+| `skills/` y `scripts/install-skills.sh` | Once guías de consulta e instalador local |
 | `server.json` | Manifiesto para el registro oficial `registry.modelcontextprotocol.io` |
 | `SUBMISSION_KIT.md` | Guía lista para enviar a `claude.ai/directory/manage`, Gemini Connected Apps, Smithery, Glama y PulseMCP |
 
 ## English summary
 
-Lightweight, zero-bloat plugin and extension package connecting **Claude Code**, **Claude.ai / Claude Desktop**, **Google Gemini CLI**, **Gemini Connected Apps**, **OpenAI Codex**, **Cursor**, and **VS Code** to the public read-only **Radar Normativo MX** remote MCP server (`https://mcp.radar-normativo.com.mx/mcp`). Covers 824 Mexican federal and state instruments, 17,878 historical editions across 733 instruments, SHA-256 checks against dated copies, automated textual references, and reform impact simulation.
+Read-only connector and plugin for Mexican federal and state legislation. Claude uses `https://mcp.radar-normativo.com.mx/mcp/claude`. Gemini CLI, Codex, Cursor and VS Code use `https://mcp.radar-normativo.com.mx/mcp`. Covers 824 Mexican federal and state instruments, 17,878 historical editions across 733 instruments, SHA-256 checks against dated copies, automated textual references, and reform impact simulation. Curated validity alerts run to 2026-12-11, with later federal decrees from the official gazette. It does not contain case law, amparo rulings or state gazettes, and it is not legal advice.
 
 ## Aviso legal
 
